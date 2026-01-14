@@ -1,27 +1,40 @@
 // LoginPage.ts
-import { Page } from '@playwright/test';
-import { BasePage } from './BasePage';
+import { Page, Locator } from '@playwright/test';
+import { BasePage } from '../config/BasePage';
+import { fillField, clickElement } from '../utils/actions';
+import { LoginLocators } from '../locators/login.locators';
 
 export class LoginPage extends BasePage {
-  readonly usernameInput = this.page.locator('input[name="username"], input[type="email"]');
-  readonly passwordInput = this.page.locator('input[type="password"]');
-  readonly submitButton = this.page.locator('button[type="submit"], input[type="submit"]');
-  readonly errorMessage = this.page.locator('.error, .alert-danger, [role="alert"]');
-
   constructor(page: Page) {
     super(page);
   }
-
-  async login(username: string, password: string) {
-    await this.usernameInput.fill(username);
-    await this.passwordInput.fill(password);
-    await this.submitButton.click();
+  get usernameInput(): Locator {
+    return this.getBySelector(LoginLocators.usernameInput);
+  }
+  get passwordInput(): Locator {
+    return this.getBySelector(LoginLocators.passwordInput);
+  }
+  get loginButton(): Locator {
+    return this.getBySelector(LoginLocators.loginButton);
   }
 
-  async getErrorMessage(): Promise<string | null> {
-    if (await this.errorMessage.isVisible()) {
-      return this.errorMessage.textContent();
-    }
-    return null;
+  
+
+  // ------------------ Field Methods ------------------
+
+  async enterUsername(username: string) {
+    await fillField(this.usernameInput, username);
+  }
+
+  async enterPassword(password: string) {
+    await fillField(this.passwordInput, password);
+  }
+
+  async clickLogin() {
+    await clickElement(this.loginButton);
+  }
+
+  async openURL(url: string) {
+    await this.goToURL(url);
   }
 }

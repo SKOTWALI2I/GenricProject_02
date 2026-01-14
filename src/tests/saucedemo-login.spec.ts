@@ -1,31 +1,38 @@
-// saucedemo-login.spec.ts
+"use strict";
 import { test, expect } from '@playwright/test';
-import { SauceDemoLoginPage } from '../pages/SauceDemoLoginPage';
-import { SauceDemoProductsPage } from '../pages/SauceDemoProductsPage';
+import { LoginFlows } from '../flows/loginFlows';
+import { ProductsFlows } from '../flows/productsFlows';
+import { ENV } from '../config/env.config';
+import { readExcelData } from '../utils/excelReader';
 
-const BASE_URL = 'https://www.saucedemo.com';
 
-test('Saucedemo login and product verification', async ({ page }) => {
-  // Step 1: Navigate to the site
-  await page.goto(BASE_URL);
+/* ✅ Load test data BEFORE defining tests */
+const testData: any[] = readExcelData(
+  ENV.paths.excel,
+  'Users'
+);
 
-  // Step 2: Verify login page is displayed
-  const loginPage = new SauceDemoLoginPage(page);
-  await expect(loginPage.usernameInput).toBeVisible();
-  await expect(loginPage.passwordInput).toBeVisible();
-  await expect(loginPage.loginButton).toBeVisible();
+console.log('Resolved Excel Path:', ENV.paths.excel);
 
-  // Step 3-5: Login
-  await loginPage.login('standard_user', 'secret_sauce');
 
-  // Step 6: Wait for products page to load
-  const productsPage = new SauceDemoProductsPage(page);
-  await expect(productsPage.productList).toBeVisible();
+test.describe('SauceDemo Data Driven Tests', () => {
 
-  // Step 7: Verify product list is displayed
-  const count = await productsPage.getProductCount();
-  expect(count).toBeGreaterThan(0);
+  for (const data of testData) {
 
-  // Step 8: Verify "Sauce Labs Backpack" is present
-  await expect(productsPage.productNames.filter({ hasText: 'Sauce Labs Backpack' }).first()).toBeVisible();
+    test(`${data.Scenario} - Verify product ${data.productName}`, async ({ page }) => {
+      const loginFlows = new LoginFlows(page);
+      const productsFlow = new ProductsFlows(page);
+
+      await loginFlows.openURL(ENV.baseUrl);
+      await loginFlows.login(data.username, data.password);
+
+      await productsFlow.waitForPageToLoad();
+
+      const totalProducts = await productsFlow.getTotalProducts();
+      expect(totalProducts).toBeGreaterThan(0);
+
+      await productsFlow.verifyProduct(data.productName);
+    });
+
+  }
 });

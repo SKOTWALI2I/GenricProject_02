@@ -1,11 +1,17 @@
-
-# Playwright
+# Node / Playwright
 node_modules/
-/test-results/
-/playwright-report/
-/blob-report/
-/playwright/.cache/
-/playwright/.auth/
 
-# Ignore all JS files (TypeScript-only workflow)
-*.js
+# Environment variables
+.env
+src/.env
+
+# Allure results
+allure-results/
+allure-report/
+
+# Test outputs
+test-results/
+playwright-report/
+
+# OS files
+.DS_Store
